@@ -5,7 +5,6 @@ import type { AdsFormInput, Aggressiveness, CampaignGoal, OutputType, Platform, 
 
 type AdsFormProps = {
   value: AdsFormInput;
-  isLoading: boolean;
   validationMessage: string | null;
   onChange: (value: AdsFormInput) => void;
   onSubmit: () => void;
@@ -57,7 +56,7 @@ const essentialOutputs: OutputType[] = [
   "Prompt Canva"
 ];
 
-export function AdsForm({ value, isLoading, validationMessage, onChange, onSubmit, onReset }: AdsFormProps) {
+export function AdsForm({ value, validationMessage, onChange, onSubmit, onReset }: AdsFormProps) {
   const update = <K extends keyof AdsFormInput>(key: K, fieldValue: AdsFormInput[K]) => {
     onChange({ ...value, [key]: fieldValue });
   };
@@ -138,10 +137,9 @@ export function AdsForm({ value, isLoading, validationMessage, onChange, onSubmi
         <button
           type="button"
           onClick={onSubmit}
-          disabled={isLoading}
           className="min-h-14 w-full rounded-2xl bg-slate-950 px-5 py-3 text-base font-black text-white shadow-lg shadow-slate-900/15 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isLoading ? "Generazione in corso..." : "Genera Ads"}
+          Genera Ads
         </button>
         <button
           type="button"
