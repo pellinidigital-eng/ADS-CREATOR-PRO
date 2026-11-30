@@ -57,3 +57,23 @@ test("different business briefs do not leak product or audience details", () => 
   assert.doesNotMatch(second.readyCampaign.primaryText, /Agenda artigianale|professionisti/);
   assert.notEqual(first.readyCampaign.primaryText, second.readyCampaign.primaryText);
 });
+
+test("ready scripts provide distinct shootable scenes and visual formats", () => {
+  const defaults = {
+    ...createEmptyInput(), campaignGoal: "Lead", targetAudience: "clienti locali",
+    mainProblem: "hanno poco tempo", mainBenefit: "trovare una soluzione pratica"
+  };
+  const food = generateAds({ ...defaults, productName: "Bistrot del borgo", platform: "TikTok Ads" }).readyCampaign;
+  const artisan = generateAds({ ...defaults, productName: "Laboratorio di ceramica", platform: "Meta Ads" }).readyCampaign;
+  const digital = generateAds({ ...defaults, productName: "Template preventivi", platform: "Instagram Reels" }).readyCampaign;
+  assert.match(food.videoScript, /piatto realmente in menu/);
+  assert.match(artisan.videoScript, /mani e il materiale sul banco/);
+  assert.match(digital.videoScript, /registrazione schermo e dati fittizi/);
+  assert.match(food.canvaPrompt, /1080 × 1920/);
+  assert.match(artisan.canvaPrompt, /1080 × 1350/);
+  assert.match(digital.canvaPrompt, /Template preventivi/);
+  for (const creative of [food, artisan, digital]) {
+    assert.ok(creative.canvaPrompt.includes(creative.finalCta));
+    assert.doesNotMatch(creative.primaryText, /senza impegno|sconto del|spedizione gratuita/);
+  }
+});

@@ -46,6 +46,45 @@ function pickBase(input: AdsFormInput) {
   };
 }
 
+// Suggestions for footage to record, not claims about the business in the brief.
+function productionShots(base: ReturnType<typeof pickBase>) {
+  const context = `${base.productType} ${base.productName}`.toLocaleLowerCase("it-IT");
+  if (/ristorant|bistrot|trattoria|cena|pizzeria|cater|menu|menù|gastronom/.test(context)) {
+    return {
+      opening: "apri con la preparazione di un piatto realmente in menu, ripresa dall’alto",
+      proof: "inquadra il servizio a tavola e un dettaglio del piatto scelto"
+    };
+  }
+  if (/artigian|ceramic|tornio|sartoria|gioiell|falegnam/.test(context)) {
+    return {
+      opening: "riprendi le mani e il materiale sul banco prima della lavorazione",
+      proof: "mostra una fase della lavorazione e il particolare corrispondente sul pezzo finito"
+    };
+  }
+  if (/corso|lezion|formazione|workshop|academy/.test(context)) {
+    return {
+      opening: "metti a schermo un esercizio realmente presente nel corso",
+      proof: "riprendi un passaggio della lezione e un esempio svolto"
+    };
+  }
+  if (/software|template|ebook|digitale|applicazion|foglio|tool/.test(context)) {
+    return {
+      opening: "mostra il punto di partenza con una registrazione schermo e dati fittizi",
+      proof: "riprendi un’azione completa e il risultato effettivamente visibile, senza dati di clienti"
+    };
+  }
+  if (/consulenz|servizio|appuntamento|studio|profession/.test(context)) {
+    return {
+      opening: "inquadra il primo passo del servizio con documenti e dati dimostrativi",
+      proof: "mostra un esempio del materiale che il cliente riceve, oscurando ogni dato personale"
+    };
+  }
+  return {
+    opening: `inquadra ${base.productName} nel contesto d’uso descritto dal brief`,
+    proof: "dimostra un passaggio visibile e indica ciò che l’inquadratura consente di verificare"
+  };
+}
+
 function makeAngles(base: ReturnType<typeof pickBase>): SalesAngle[] {
   return [
     { type: "Problema", title: "Problema dichiarato", explanation: `Il pubblico ${base.audience} segnala: ${base.problem}.`, example: `Se ${base.problem}, scopri ${base.productName}: ${base.benefit}.` },
@@ -104,7 +143,7 @@ function makeScript(title: string, duration: VideoScript["duration"], steps: str
   return { title, duration, steps };
 }
 
-function makeScripts(base: ReturnType<typeof pickBase>) {
+function makeScripts(base: ReturnType<typeof pickBase>, shots: ReturnType<typeof productionShots>) {
   const scripts8: VideoScript[] = [
     makeScript("Problema e prodotto", "8s", [
       `0–2s: mostra una situazione collegata al problema "${base.problem}".`,
@@ -122,8 +161,8 @@ function makeScripts(base: ReturnType<typeof pickBase>) {
   const scripts15: VideoScript[] = [
     makeScript("Problema, soluzione, invito", "15s", [
       `0–3s: hook sul problema dichiarato: "${base.problem}".`,
-      `3–6s: mostra una situazione riconoscibile per ${base.audience}.`,
-      `6–11s: presenta ${base.productName} e il beneficio "${base.benefit}" senza aggiungere risultati inventati.`,
+      `3–6s: ${shots.opening}.`,
+      `6–11s: ${shots.proof}. Testo a schermo: "${base.productName} — ${base.benefit}".`,
       `11–15s: invita a scoprire ${base.productName}.`
     ]),
     makeScript("Obiettivo concreto", "15s", [
@@ -215,7 +254,11 @@ export function generateAds(input: AdsFormInput): GeneratedAdsOutput {
   const headlines = makeHeadlines(base);
   const descriptions = makeDescriptions(base);
   const videoHooks = makeHooks(base);
-  const scripts = makeScripts(base);
+  const shots = productionShots(base);
+  const scripts = makeScripts(base, shots);
+  const visualFormat = input.platform === "TikTok Ads" || input.platform === "Instagram Reels"
+    ? "1080 × 1920, verticale 9:16"
+    : "1080 × 1350, 4:5 per feed";
   const ctas = makeCtas(base);
   const canvaPrompts = makeCanvaPrompts(base);
   const heygenPrompts = [
@@ -242,9 +285,9 @@ export function generateAds(input: AdsFormInput): GeneratedAdsOutput {
   // l'obiettivo selezionato; la sola CTA non basta per una campagna lead/DM.
   const goalPrimaryText: Record<AdsFormInput["campaignGoal"], string> = {
     "Vendita diretta": primaryTexts[0],
-    "Lead": `Per ${base.audience}: ${base.productName} può aiutare a ${base.benefit}. Vuoi capire se è adatto alla tua situazione? Richiedi informazioni senza impegno.`,
+    "Lead": `Per ${base.audience}: ${base.productName} può aiutare a ${base.benefit}. Vuoi capire se è adatto alla tua situazione? Richiedi informazioni.`,
     "Traffico alla landing": `Scopri come funziona ${base.productName} per ${base.audience}. Il beneficio indicato è: ${base.benefit}. Leggi i dettagli nella pagina dedicata.`,
-    "Messaggi WhatsApp/DM": `Per ${base.audience}: hai domande su ${base.productName}? Se ${base.problem}, scrivici per conoscere il beneficio dichiarato (${base.benefit}) e chiarire i dettagli, senza impegno.`,
+    "Messaggi WhatsApp/DM": `Per ${base.audience}: hai domande su ${base.productName}? Se ${base.problem}, scrivici per conoscere il beneficio dichiarato (${base.benefit}) e chiarire i dettagli.`,
     "Lancio prodotto": `Ti presentiamo ${base.productName}, pensato per ${base.audience}. Scopri il beneficio dichiarato: ${base.benefit}. Informati sulle caratteristiche prima di scegliere.`,
     "Retargeting": `Per ${base.audience}: stai ancora valutando ${base.productName}? Rivedi come può aiutarti a ${base.benefit} e verifica se risponde alle tue esigenze.`
   };
@@ -276,7 +319,7 @@ export function generateAds(input: AdsFormInput): GeneratedAdsOutput {
       headline: headlines[0],
       description: descriptions[0],
       videoScript: [...scripts.scripts15[0].steps.slice(0, -1), `11–15s: CTA: "${goalCta[input.campaignGoal]}".`].join(" "),
-      canvaPrompt: canvaPrompts[0].visualText,
+      canvaPrompt: `Formato ${visualFormat}. Per ${base.audience}: ${shots.opening}; ${shots.proof}. Titolo: “${base.productName}”. Testo: “${base.benefit}”. CTA: “${goalCta[input.campaignGoal]}”. Usa materiali originali del brand e mantieni testo e CTA lontani dai bordi.`,
       finalCta: goalCta[input.campaignGoal]
     },
     generatedAt: new Date().toLocaleString("it-IT")
