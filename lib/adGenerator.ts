@@ -85,6 +85,23 @@ function productionShots(base: ReturnType<typeof pickBase>) {
   };
 }
 
+function campaignOpening(tone: AdsFormInput["tone"], base: ReturnType<typeof pickBase>) {
+  switch (tone) {
+    case "Amichevole e semplice":
+      return `Ti è mai capitato? «${base.problem}».`;
+    case "Urgente e promozionale":
+      return base.offer ? `Ecco le condizioni dell’offerta: ${base.offer.replace(/[.!?]$/, "")}.` : "";
+    case "Premium e professionale":
+      return `Un criterio utile per ${base.audience}: ${base.benefit}.`;
+    case "Empatico e motivazionale":
+      return `Un obiettivo alla volta: ${base.desire}.`;
+    case "Provocatorio ma elegante":
+      return `Quanto ti costa rimandare quando ${base.problem}?`;
+    default:
+      return "";
+  }
+}
+
 function makeAngles(base: ReturnType<typeof pickBase>): SalesAngle[] {
   return [
     { type: "Problema", title: "Problema dichiarato", explanation: `Il pubblico ${base.audience} segnala: ${base.problem}.`, example: `Se ${base.problem}, scopri ${base.productName}: ${base.benefit}.` },
@@ -286,9 +303,9 @@ export function generateAds(input: AdsFormInput): GeneratedAdsOutput {
   const goalPrimaryText: Record<AdsFormInput["campaignGoal"], string> = {
     "Vendita diretta": primaryTexts[0],
     "Lead": `Per ${base.audience}: ${base.productName} può aiutare a ${base.benefit}. Vuoi capire se è adatto alla tua situazione? Richiedi informazioni.`,
-    "Traffico alla landing": `Scopri come funziona ${base.productName} per ${base.audience}. Il beneficio indicato è: ${base.benefit}. Leggi i dettagli nella pagina dedicata.`,
-    "Messaggi WhatsApp/DM": `Per ${base.audience}: hai domande su ${base.productName}? Se ${base.problem}, scrivici per conoscere il beneficio dichiarato (${base.benefit}) e chiarire i dettagli.`,
-    "Lancio prodotto": `Ti presentiamo ${base.productName}, pensato per ${base.audience}. Scopri il beneficio dichiarato: ${base.benefit}. Informati sulle caratteristiche prima di scegliere.`,
+    "Traffico alla landing": `Scopri come funziona ${base.productName} per ${base.audience}. Puoi partire da qui: ${base.benefit}. Leggi i dettagli nella pagina dedicata.`,
+    "Messaggi WhatsApp/DM": `Per ${base.audience}: hai domande su ${base.productName}? Se ${base.problem}, scrivici per capire come ${base.productName} può aiutarti a ${base.benefit}.`,
+    "Lancio prodotto": `Ti presentiamo ${base.productName}, pensato per ${base.audience}. Scopri come può aiutarti a ${base.benefit}.`,
     "Retargeting": `Per ${base.audience}: stai ancora valutando ${base.productName}? Rivedi come può aiutarti a ${base.benefit} e verifica se risponde alle tue esigenze.`
   };
 
@@ -315,7 +332,7 @@ export function generateAds(input: AdsFormInput): GeneratedAdsOutput {
     invideoPrompts,
     creativeIdeas,
     readyCampaign: {
-      primaryText: goalPrimaryText[input.campaignGoal],
+      primaryText: [campaignOpening(input.tone, base), goalPrimaryText[input.campaignGoal]].filter(Boolean).join(" "),
       headline: headlines[0],
       description: descriptions[0],
       videoScript: [...scripts.scripts15[0].steps.slice(0, -1), `11–15s: CTA: "${goalCta[input.campaignGoal]}".`].join(" "),

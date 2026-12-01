@@ -77,3 +77,21 @@ test("ready scripts provide distinct shootable scenes and visual formats", () =>
     assert.doesNotMatch(creative.primaryText, /senza impegno|sconto del|spedizione gratuita/);
   }
 });
+
+test("ready ad copy follows the selected voice without inventing promotion terms", () => {
+  const brief = {
+    ...createEmptyInput(), campaignGoal: "Traffico alla landing", productName: "Bistrot del borgo",
+    targetAudience: "famiglie del quartiere", mainProblem: "non trovano un posto per pranzare",
+    mainBenefit: "scegliere un tavolo adatto al gruppo"
+  };
+  const casual = generateAds({ ...brief, tone: "Amichevole e semplice" }).readyCampaign;
+  const professional = generateAds({ ...brief, tone: "Premium e professionale" }).readyCampaign;
+  assert.match(casual.primaryText, /^Ti è mai capitato\?/);
+  assert.match(professional.primaryText, /^Un criterio utile per famiglie del quartiere/);
+  assert.notEqual(casual.primaryText, professional.primaryText);
+  assert.equal(casual.finalCta, professional.finalCta);
+  const promotion = generateAds({ ...brief, tone: "Urgente e promozionale", offer: "Menù degustazione su prenotazione" }).readyCampaign;
+  assert.match(promotion.primaryText, /^Ecco le condizioni dell’offerta: Menù degustazione su prenotazione\./);
+  const noOffer = generateAds({ ...brief, tone: "Urgente e promozionale" }).readyCampaign;
+  assert.doesNotMatch(noOffer.primaryText, /offerta|sconto|scade|solo oggi|beneficio indicato/i);
+});
