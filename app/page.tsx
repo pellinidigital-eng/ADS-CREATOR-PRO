@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { AdsForm } from "@/components/AdsForm";
 import { Hero } from "@/components/Hero";
 import { InfoSections } from "@/components/InfoSections";
@@ -11,10 +11,8 @@ import type { AdsFormInput, GeneratedAdsOutput } from "@/types/ads";
 export default function Home() {
   const [form, setForm] = useState<AdsFormInput>(() => createEmptyInput());
   const [output, setOutput] = useState<GeneratedAdsOutput | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
   const [validationMessage, setValidationMessage] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const outputRef = useRef<HTMLDivElement | null>(null);
 
   const scrollToGenerator = () => {
     document.getElementById("generator")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -23,6 +21,10 @@ export default function Home() {
   const scrollToOutput = () => {
     document.getElementById("output-preview")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+
+  useEffect(() => {
+    if (output) document.getElementById("output-preview")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [output]);
 
   const validate = () => {
     const required = [form.productType, form.targetAudience, form.mainProblem, form.mainBenefit];
@@ -37,19 +39,19 @@ export default function Home() {
     }
 
     setValidationMessage(null);
-    setIsLoading(true);
-    window.setTimeout(() => {
-      setOutput(generateAds(form));
-      setIsLoading(false);
-      window.setTimeout(scrollToOutput, 80);
-    }, 800);
+    setCopiedKey(null);
+    setOutput(generateAds(form));
   };
 
-  const handleReset = () => {
-    setForm(createEmptyInput());
+  const handleChange = (nextForm: AdsFormInput) => {
+    setForm(nextForm);
     setOutput(null);
     setValidationMessage(null);
     setCopiedKey(null);
+  };
+
+  const handleReset = () => {
+    handleChange(createEmptyInput());
   };
 
   const copyText = async (key: string, text: string) => {
@@ -82,33 +84,22 @@ export default function Home() {
         <div className="lg:sticky lg:top-5 lg:self-start">
           <AdsForm
             value={form}
-            isLoading={isLoading}
             validationMessage={validationMessage}
-            onChange={setForm}
+            onChange={handleChange}
             onSubmit={handleGenerate}
             onReset={handleReset}
           />
         </div>
 
-        <div ref={outputRef}>
-          {isLoading ? (
-            <div className="rounded-[24px] border border-slate-200 bg-white p-8 text-center shadow-[0_18px_55px_rgba(15,23,42,0.08)]">
-              <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />
-              <p className="mt-5 text-lg font-black text-slate-950">Sto creando angoli, hook e script da testare…</p>
-              <p className="mt-2 text-slate-600">Sto variando tono, CTA e strutture per evitare testi ripetitivi.</p>
-            </div>
-          ) : (
-            <OutputSection
-              output={output}
-              copiedKey={copiedKey}
-              onCopy={copyText}
-              onCopyAll={handleCopyAll}
-              onRegenerate={handleGenerate}
-              onReset={handleReset}
-              onDownload={handleDownload}
-            />
-          )}
-        </div>
+        <OutputSection
+          output={output}
+          copiedKey={copiedKey}
+          onCopy={copyText}
+          onCopyAll={handleCopyAll}
+          onRegenerate={handleGenerate}
+          onReset={handleReset}
+          onDownload={handleDownload}
+        />
       </div>
 
       <div className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">
