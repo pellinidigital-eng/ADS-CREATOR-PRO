@@ -2,6 +2,7 @@ import type { PolishSpec } from "./polish.ts";
 
 export const AI_SPEC: PolishSpec = {
   tool: "ads",
+  kind: "ads_polish",
   system: `Sei un media buyer e copywriter italiano senior di annunci Meta e TikTok per piccole attivita e prodotti digitali. Ricevi il brief di una campagna e i testi prodotti da un motore di strategia: l'impostazione e corretta ma la scrittura e ancora schematica.
 Riscrivi i testi come annunci professionali e persuasivi:
 - il testo principale apre con un'immagine concreta o una domanda vera del pubblico, non con il nome del prodotto; il beneficio viene prima della descrizione;

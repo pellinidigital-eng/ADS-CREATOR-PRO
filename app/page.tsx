@@ -5,9 +5,9 @@ import { AdsForm } from "@/components/AdsForm";
 import { Hero } from "@/components/Hero";
 import { InfoSections } from "@/components/InfoSections";
 import { OutputSection, outputToText } from "@/components/OutputSection";
-import { AiPolishBar, type AiSourceState } from "@/components/AiPolishBar";
+import { AiPolishBar, type AiCreditsState, type AiSourceState } from "@/components/AiPolishBar";
 import { createEmptyInput, generateAds } from "@/lib/adGenerator";
-import { aiReasonMessage, fetchAiAvailable, polishWithAi } from "@/lib/ai/client";
+import { aiReasonMessage, fetchAiStatus, polishWithAi } from "@/lib/ai/client";
 import { ADS_SELECTORS } from "@/lib/ai/selectors";
 import type { AdsFormInput, GeneratedAdsOutput } from "@/types/ads";
 
@@ -15,12 +15,13 @@ export default function Home() {
   const [form, setForm] = useState<AdsFormInput>(() => createEmptyInput());
   const [output, setOutput] = useState<GeneratedAdsOutput | null>(null);
   const [aiAvailable, setAiAvailable] = useState(false);
+  const [aiCredits, setAiCredits] = useState<AiCreditsState>(null);
   const [aiBusy, setAiBusy] = useState(false);
   const [aiSource, setAiSource] = useState<AiSourceState>({ kind: "local", note: "" });
 
   useEffect(() => {
     let alive = true;
-    fetchAiAvailable("/api/ai/polish").then((enabled) => { if (alive) setAiAvailable(enabled); });
+    fetchAiStatus("/api/ai/polish").then((status) => { if (alive) { setAiAvailable(status.enabled); setAiCredits(status.credits); } });
     return () => { alive = false; };
   }, []);
 
@@ -35,6 +36,7 @@ export default function Home() {
     } else {
       setAiSource({ kind: "fallback", note: aiReasonMessage(outcome.reason) });
     }
+    fetchAiStatus("/api/ai/polish").then((status) => setAiCredits(status.credits));
     setAiBusy(false);
   };
   const [validationMessage, setValidationMessage] = useState<string | null>(null);
@@ -120,7 +122,7 @@ export default function Home() {
 
         {output ? (
           <div className="mx-auto max-w-6xl px-0 pb-4">
-            <AiPolishBar available={aiAvailable} busy={aiBusy} onImprove={handleImprove} source={aiSource} />
+            <AiPolishBar available={aiAvailable} credits={aiCredits} busy={aiBusy} onImprove={handleImprove} source={aiSource} />
           </div>
         ) : null}
 
