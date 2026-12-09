@@ -88,7 +88,7 @@ export function AdsForm({ value, validationMessage, onChange, onSubmit, onReset 
 
       <div className="space-y-5">
         <FormBlock title="1. Offerta">
-          <TextField label="Cosa vuoi promuovere?" placeholder="Es. corso online, prodotto digitale, consulenza..." value={value.productType} onChange={(v) => update("productType", v)} />
+          <TextField label="Che tipo di attività o prodotto è?" placeholder="Es. ristorante di pesce, centro estetico, corso online, studio di consulenza..." value={value.productType} onChange={(v) => update("productType", v)} />
           <TextField label="Nome del prodotto o servizio" placeholder="Es. Generatore Contenuti Social PRO" value={value.productName} onChange={(v) => update("productName", v)} />
           <TextField label="Prezzo/offerta" placeholder="Es. 10,99€ invece di 29€ solo per il lancio" value={value.offer} onChange={(v) => update("offer", v)} />
         </FormBlock>
