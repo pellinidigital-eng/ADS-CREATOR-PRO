@@ -223,7 +223,7 @@ export const sectorPlaybooks: SectorPlaybook[] = [
   {
     id: "consulenza",
     label: "Consulenza e servizi professionali",
-    match: /consulen|commercialista|avvocat|studio\b|architett|geometra|assicura|agenzia|marketing|web agency|sito web|fotograf|videomaker|traduzion/i,
+    match: /consulen|commercialista|avvocat|studio\b|architett|geometra|assicura|agenzia|marketing|web agency|sito web|fotograf[oai]\b|servizio fotografico|videomaker|traduzion/i,
     buyerInsight: "Chi cerca un professionista decide in base a fiducia e chiarezza del processo: un primo contatto semplice e senza impegno abbatte l'attrito.",
     angles: [
       { type: "Primo contatto", title: "Un primo passo senza impegno", explanation: "Offri una chiamata o un incontro conoscitivo solo se lo fai davvero.", example: "{audience}: parliamone. {benefit}." },
@@ -389,13 +389,25 @@ export const genericPlaybook: SectorPlaybook = {
 };
 
 export function detectPlaybook(input: Pick<AdsFormInput, "productType" | "productName" | "targetAudience" | "mainProblem" | "audienceDesire" | "mainBenefit">): SectorPlaybook {
-  // Il tipo di attività ha priorità: poi nome e resto del brief.
-  const primary = `${input.productType} ${input.productName}`;
-  const secondary = `${input.targetAudience} ${input.mainProblem} ${input.audienceDesire} ${input.mainBenefit}`;
-  for (const text of [primary, secondary]) {
-    const hit = sectorPlaybooks.find((playbook) => playbook.match.test(text));
-    if (hit) return hit;
+  // Punteggio: il tipo di attività pesa 3, il nome 2, il resto del brief 1. Vince il settore con più corrispondenze.
+  const weighted: [string, number][] = [
+    [input.productType, 3],
+    [input.productName, 2],
+    [`${input.targetAudience} ${input.mainProblem} ${input.audienceDesire} ${input.mainBenefit}`, 1]
+  ];
+  let best: SectorPlaybook | undefined;
+  let bestScore = 0;
+  for (const playbook of sectorPlaybooks) {
+    const flags = playbook.match.flags.includes("g") ? playbook.match.flags : playbook.match.flags + "g";
+    const re = new RegExp(playbook.match.source, flags);
+    let score = 0;
+    for (const [text, weight] of weighted) score += weight * (text.match(re)?.length ?? 0);
+    if (score > bestScore) {
+      best = playbook;
+      bestScore = score;
+    }
   }
+  if (best) return best;
   return genericPlaybook;
 }
 

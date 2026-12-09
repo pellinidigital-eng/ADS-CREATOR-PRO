@@ -149,3 +149,11 @@ test("platform notes follow the selected platform", () => {
   assert.match(tiktok, /2 secondi/);
   assert.match(meta, /feed/);
 });
+
+test("il settore si sceglie per punteggio, non per primo match", () => {
+  const { detectPlaybook } = require(path.join(root, "lib", "sectorPlaybooks.ts"));
+  const viaggi = detectPlaybook({ productType: "Agenzia viaggi", productName: "Viaggi su misura Puglia", targetAudience: "coppie", mainProblem: "non sanno organizzare la vacanza", audienceDesire: "una vacanza senza pensieri", mainBenefit: "itinerario pronto" });
+  assert.equal(viaggi.id, "turismo");
+  const consulenza = detectPlaybook({ productType: "Consulente fiscale", productName: "Studio Rossi", targetAudience: "freelance", mainProblem: "tasse", audienceDesire: "ordine", mainBenefit: "consulenza chiara" });
+  assert.equal(consulenza.id, "consulenza");
+});
