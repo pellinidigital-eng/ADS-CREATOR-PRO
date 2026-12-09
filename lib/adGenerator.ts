@@ -1,5 +1,7 @@
+import { detectPlaybook, fill, type PlaybookBase } from "@/lib/sectorPlaybooks";
 import type {
   AdsFormInput,
+  CampaignStrategy,
   CreativeIdea,
   GeneratedAdsOutput,
   PromptCanva,
@@ -264,13 +266,87 @@ function makeCreativeIdeas(base: ReturnType<typeof pickBase>): CreativeIdea[] {
   ];
 }
 
+// Il testo pronto deve sempre nominare prodotto, pubblico e beneficio del brief.
+function ensureBriefDetails(text: string, base: PlaybookBase) {
+  const lower = text.toLocaleLowerCase("it-IT");
+  let result = text;
+  if (!lower.includes(base.audience.toLocaleLowerCase("it-IT"))) result = `Per ${base.audience}: ${result}`;
+  if (!lower.includes(base.benefit.toLocaleLowerCase("it-IT"))) result = `${result} ${base.benefit.charAt(0).toUpperCase()}${base.benefit.slice(1)}.`;
+  if (!lower.includes(base.productName.toLocaleLowerCase("it-IT"))) result = `${base.productName}. ${result}`;
+  return result;
+}
+
+const funnelByGoal: Record<AdsFormInput["campaignGoal"], { stage: string; focus: string }> = {
+  "Vendita diretta": { stage: "Conversione", focus: "Porta chi è già pronto ad acquistare a una pagina con prezzo, contenuto e checkout chiari. L'annuncio deve promettere solo ciò che la pagina conferma." },
+  "Lead": { stage: "Raccolta contatti", focus: "Chiedi pochi dati e dichiara cosa succede dopo (chi richiama, entro quando, a quali condizioni). Qualità del contatto prima della quantità." },
+  "Traffico alla landing": { stage: "Considerazione", focus: "Porta persone qualificate a una pagina che spiega meglio l'offerta; misura quanti restano e proseguono, non solo i clic." },
+  "Messaggi WhatsApp/DM": { stage: "Conversazione", focus: "Prepara una prima risposta pronta e rapida; il messaggio automatico iniziale deve chiedere una sola cosa utile (es. la data, la zona, il budget)." },
+  "Lancio prodotto": { stage: "Notorietà e interesse", focus: "Spiega cosa è nuovo e per chi, con una sola azione successiva (lista d'attesa, scoperta, prima visita)." },
+  "Retargeting": { stage: "Recupero", focus: "Rivolgiti a chi ha già visto il sito o interagito: affronta l'obiezione principale invece di ripetere lo stesso annuncio." }
+};
+
+function platformNotes(platform: AdsFormInput["platform"]): string[] {
+  const feed = ["Nel feed la prima parte del testo è quella che si legge: metti prodotto e beneficio nelle prime righe (i limiti di caratteri visibili cambiano, verificali in anteprima).", "Titolo breve e sempre leggibile da mobile; 4:5 per il feed, 9:16 per Stories e Reels, con testo lontano dai bordi."];
+  const vertical = ["Il hook deve comparire nei primi 2 secondi; aggiungi sottotitoli perché molti guardano senza audio.", "Formato 9:16 con testo e CTA fuori dalle zone coperte dall'interfaccia della piattaforma; riprese reali battono grafiche patinate."];
+  if (platform === "TikTok Ads" || platform === "Instagram Reels") return vertical;
+  if (platform === "Meta Ads" || platform === "Facebook Feed") return feed;
+  return [...feed, ...vertical];
+}
+
+function briefGaps(input: AdsFormInput): string[] {
+  const gaps: string[] = [];
+  const short = (v: string, n: number) => clean(v).length < n;
+  if (short(input.productType, 3)) gaps.push("Indica il tipo di attività (es. ristorante, corso online, studio): senza questo l'annuncio non può usare il linguaggio del settore.");
+  if (short(input.targetAudience, 8)) gaps.push("Descrivi il pubblico in modo specifico (chi è, dove vive, cosa cerca): 'persone interessate' produce annunci generici.");
+  if (short(input.mainProblem, 12)) gaps.push("Scrivi il problema con le parole che userebbe il cliente, non con un termine tecnico.");
+  if (short(input.mainBenefit, 12)) gaps.push("Il beneficio deve essere concreto e verificabile (cosa cambia, quando, per chi).");
+  if (!clean(input.offer) && (input.campaignGoal === "Vendita diretta" || input.campaignGoal === "Retargeting" || input.campaignGoal === "Lancio prodotto")) gaps.push("Nessuna offerta indicata: se esiste una condizione reale (prova, prezzo di lancio, bonus), aggiungila; altrimenti l'annuncio non ha un motivo per agire ora.");
+  return gaps;
+}
+
+function buildStrategy(input: AdsFormInput, base: PlaybookBase, playbook: ReturnType<typeof detectPlaybook>, ctas: ReturnType<typeof makeCtas>): CampaignStrategy {
+  const detected = playbook.id !== "generico";
+  return {
+    sectorId: playbook.id,
+    sectorLabel: playbook.label,
+    sectorDetected: detected,
+    buyerInsight: playbook.buyerInsight,
+    funnel: funnelByGoal[input.campaignGoal],
+    objections: playbook.objections.map((item) => ({ objection: fill(item.objection, base), answer: fill(item.answer, base) })),
+    proofToShow: playbook.proofToShow.map((item) => fill(item, base)),
+    platformNotes: platformNotes(input.platform),
+    policyNotes: playbook.policyNotes,
+    metricFocus: playbook.metricFocus,
+    abTests: [
+      { name: "Angolo di vendita", variantA: detected ? fill(playbook.angles[0].example, base) : `Problema: ${base.problem}`, variantB: detected && playbook.angles[1] ? fill(playbook.angles[1].example, base) : `Beneficio: ${base.benefit}`, learn: "Quale motivo di acquisto muove di più il pubblico." },
+      { name: "Hook del video", variantA: fill(detected ? playbook.hooks.problem[0] : "{problem}?", base), variantB: fill(detected ? playbook.hooks.desire[0] : "Vuoi {desire}?", base), learn: "Se attira di più partire dal problema o dal desiderio." },
+      { name: "Invito all'azione", variantA: ctas.directSale[0], variantB: input.campaignGoal === "Messaggi WhatsApp/DM" ? ctas.whatsappDm[1] : ctas.directSale[1], learn: "Quale formula porta più persone al passo successivo." }
+    ],
+    briefGaps: briefGaps(input)
+  };
+}
+
 export function generateAds(input: AdsFormInput): GeneratedAdsOutput {
   const base = pickBase(input);
-  const salesAngles = makeAngles(base);
-  const primaryTexts = makePrimaryTexts(base);
+  const playbook = detectPlaybook(input);
+  const sectorAngles: SalesAngle[] = playbook.angles.map((a) => ({ type: a.type, title: fill(a.title, base), explanation: fill(a.explanation, base), example: fill(a.example, base) }));
+  const salesAngles = [...sectorAngles, ...makeAngles(base)].slice(0, 8);
+  const primaryTexts = [...sectorAngles.slice(0, 2).map((a) => a.example), ...makePrimaryTexts(base)];
   const headlines = makeHeadlines(base);
   const descriptions = makeDescriptions(base);
-  const videoHooks = makeHooks(base);
+  const baseHooks = makeHooks(base);
+  const sectorHooks = {
+    problem: playbook.hooks.problem.map((h) => fill(h, base)),
+    desire: playbook.hooks.desire.map((h) => fill(h, base)),
+    provocative: playbook.hooks.provocative.map((h) => fill(h, base)),
+    curiosity: playbook.hooks.curiosity.map((h) => fill(h, base))
+  };
+  const videoHooks = {
+    problem: [...sectorHooks.problem, ...baseHooks.problem],
+    desire: [...sectorHooks.desire, ...baseHooks.desire],
+    provocative: [...sectorHooks.provocative, ...baseHooks.provocative],
+    curiosity: [...sectorHooks.curiosity, ...baseHooks.curiosity]
+  };
   const shots = productionShots(base);
   const scripts = makeScripts(base, shots);
   const visualFormat = input.platform === "TikTok Ads" || input.platform === "Instagram Reels"
@@ -286,7 +362,7 @@ export function generateAds(input: AdsFormInput): GeneratedAdsOutput {
     `Video ads per ${base.productName}: scena iniziale sul problema "${base.problem}", poi riprese autentiche del prodotto, beneficio "${base.benefit}" e CTA finale. Non usare immagini di altri prodotti.`,
     `Reels in tre scene rivolto a ${base.audience}: problema "${base.problem}", dimostrazione reale di ${base.productName} se disponibile, desiderio "${base.desire}" e invito a informarsi. Evita dati e sconti inventati.`
   ];
-  const creativeIdeas = makeCreativeIdeas(base);
+  const creativeIdeas = [...playbook.creativeIdeas.map((c) => ({ category: c.category, idea: fill(c.idea, base) })), ...makeCreativeIdeas(base)].slice(0, 10);
   // La CTA della campagna pronta deve rispettare l'obiettivo scelto, non
   // proporre sempre una vendita diretta a chi vuole contatti o traffico.
   const goalCta: Record<AdsFormInput["campaignGoal"], string> = {
@@ -301,7 +377,7 @@ export function generateAds(input: AdsFormInput): GeneratedAdsOutput {
   // Anche il testo principale della campagna pronta deve rispecchiare
   // l'obiettivo selezionato; la sola CTA non basta per una campagna lead/DM.
   const goalPrimaryText: Record<AdsFormInput["campaignGoal"], string> = {
-    "Vendita diretta": primaryTexts[0],
+    "Vendita diretta": sectorAngles[0] ? ensureBriefDetails(`${sectorAngles[0].example} ${ctas.directSale[0]}.`, base) : primaryTexts[0],
     "Lead": `Per ${base.audience}: ${base.productName} può aiutare a ${base.benefit}. Vuoi capire se è adatto alla tua situazione? Richiedi informazioni.`,
     "Traffico alla landing": `Scopri come funziona ${base.productName} per ${base.audience}. Puoi partire da qui: ${base.benefit}. Leggi i dettagli nella pagina dedicata.`,
     "Messaggi WhatsApp/DM": `Per ${base.audience}: hai domande su ${base.productName}? Se ${base.problem}, scrivici per capire come ${base.productName} può aiutarti a ${base.benefit}.`,
@@ -310,13 +386,14 @@ export function generateAds(input: AdsFormInput): GeneratedAdsOutput {
   };
 
   return {
+    strategy: buildStrategy(input, base, playbook, ctas),
     quickAnalysis: {
       perceivedProblem: `Per ${base.audience}, il problema dichiarato è: ${base.problem}.`,
       hiddenDesire: `Risultato desiderato: ${base.desire}.`,
       adPromise: `${base.productName}: ${base.benefit}. Verificare che il beneficio sia supportato da prove.`,
       emotionalLever: `Collegare il problema "${base.problem}" al desiderio "${base.desire}".`,
-      possibleObjection: `Il beneficio "${base.benefit}" potrebbe richiedere dettagli o prove.`,
-      objectionAnswer: `Verificare i dettagli di ${base.productName} prima di pubblicare annunci.`
+      possibleObjection: playbook.objections[0] ? fill(playbook.objections[0].objection, base) : `Il beneficio "${base.benefit}" potrebbe richiedere dettagli o prove.`,
+      objectionAnswer: playbook.objections[0] ? fill(playbook.objections[0].answer, base) : `Verificare i dettagli di ${base.productName} prima di pubblicare annunci.`
     },
     salesAngles,
     primaryTexts,

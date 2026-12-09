@@ -99,6 +99,21 @@ export type ReadyCampaign = {
   finalCta: string;
 };
 
+export type CampaignStrategy = {
+  sectorId: string;
+  sectorLabel: string;
+  sectorDetected: boolean;
+  buyerInsight: string;
+  funnel: { stage: string; focus: string };
+  objections: { objection: string; answer: string }[];
+  proofToShow: string[];
+  platformNotes: string[];
+  policyNotes: string[];
+  metricFocus: string;
+  abTests: { name: string; variantA: string; variantB: string; learn: string }[];
+  briefGaps: string[];
+};
+
 export type GeneratedAdsOutput = {
   quickAnalysis: QuickAnalysis;
   salesAngles: SalesAngle[];
@@ -126,5 +141,6 @@ export type GeneratedAdsOutput = {
   invideoPrompts: string[];
   creativeIdeas: CreativeIdea[];
   readyCampaign: ReadyCampaign;
+  strategy: CampaignStrategy;
   generatedAt: string;
 };
