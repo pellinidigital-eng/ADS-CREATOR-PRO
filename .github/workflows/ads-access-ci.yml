@@ -1,0 +1,26 @@
+name: Ads Creator PRO protected access checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Access tests
+        run: npm run test:access
+      - name: Build
+        run: npm run build
+      - name: HTTP access smoke test
+        run: node scripts/smoke-access.mjs
