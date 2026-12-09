@@ -5,12 +5,38 @@ import { AdsForm } from "@/components/AdsForm";
 import { Hero } from "@/components/Hero";
 import { InfoSections } from "@/components/InfoSections";
 import { OutputSection, outputToText } from "@/components/OutputSection";
+import { AiPolishBar, type AiSourceState } from "@/components/AiPolishBar";
 import { createEmptyInput, generateAds } from "@/lib/adGenerator";
+import { aiReasonMessage, fetchAiAvailable, polishWithAi } from "@/lib/ai/client";
+import { ADS_SELECTORS } from "@/lib/ai/selectors";
 import type { AdsFormInput, GeneratedAdsOutput } from "@/types/ads";
 
 export default function Home() {
   const [form, setForm] = useState<AdsFormInput>(() => createEmptyInput());
   const [output, setOutput] = useState<GeneratedAdsOutput | null>(null);
+  const [aiAvailable, setAiAvailable] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiSource, setAiSource] = useState<AiSourceState>({ kind: "local", note: "" });
+
+  useEffect(() => {
+    let alive = true;
+    fetchAiAvailable("/api/ai/polish").then((enabled) => { if (alive) setAiAvailable(enabled); });
+    return () => { alive = false; };
+  }, []);
+
+  const handleImprove = async () => {
+    if (!output || aiBusy) return;
+    setAiBusy(true);
+    const brief = Object.fromEntries(Object.entries(form).filter(([, v]) => typeof v === "string")) as Record<string, string>;
+    const outcome = await polishWithAi("/api/ai/polish", brief, output, ADS_SELECTORS, 70);
+    if (outcome.source === "ai") {
+      setOutput(outcome.result);
+      setAiSource({ kind: "ai", note: "Testi rielaborati con AI a partire dalla strategia del motore locale." });
+    } else {
+      setAiSource({ kind: "fallback", note: aiReasonMessage(outcome.reason) });
+    }
+    setAiBusy(false);
+  };
   const [validationMessage, setValidationMessage] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
@@ -41,6 +67,7 @@ export default function Home() {
     setValidationMessage(null);
     setCopiedKey(null);
     setOutput(generateAds(form));
+    setAiSource({ kind: "local", note: "" });
   };
 
   const handleChange = (nextForm: AdsFormInput) => {
@@ -90,6 +117,12 @@ export default function Home() {
             onReset={handleReset}
           />
         </div>
+
+        {output ? (
+          <div className="mx-auto max-w-6xl px-0 pb-4">
+            <AiPolishBar available={aiAvailable} busy={aiBusy} onImprove={handleImprove} source={aiSource} />
+          </div>
+        ) : null}
 
         <OutputSection
           output={output}
