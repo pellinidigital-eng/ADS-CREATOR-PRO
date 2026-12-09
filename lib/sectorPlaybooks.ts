@@ -37,14 +37,14 @@ export const sectorPlaybooks: SectorPlaybook[] = [
     match: /ristorant|bistrot|trattoria|pizzeria|osteria|bar\b|pasticcer|gastronom|catering|cena|aperitiv|menu|menù|food|panific|gelater/i,
     buyerInsight: "Chi sceglie dove mangiare decide in pochi secondi guardando piatti, locale e distanza: la fiducia nasce da foto vere e da cosa si ordina davvero.",
     angles: [
-      { type: "Piatto simbolo", title: "Un piatto che racconta {product}", explanation: "Scegli un piatto realmente in menu e fallo diventare il volto dell'annuncio.", example: "Il piatto che i nostri clienti ordinano di più, preparato da {product}. Vieni a provarlo." },
+      { type: "Piatto simbolo", title: "Un piatto che racconta {product}", explanation: "Scegli un piatto realmente in menu e fallo diventare il volto dell'annuncio.", example: "{product}: {benefit}. Vieni a provarlo." },
       { type: "Occasione", title: "Per l'occasione di {audience}", explanation: "Collega il locale a un momento preciso (cena tra amici, pranzo di lavoro, festa) e non al generico 'mangiare bene'.", example: "{audience}: stai cercando dove ritrovarvi? {benefit}." },
-      { type: "Prenotazione facile", title: "Ridurre l'attrito", explanation: "Il dubbio tipico è 'troverò posto?': rendi evidente come prenotare.", example: "Prenota in pochi secondi da {product}: {benefit}." },
-      { type: "Origine e metodo", title: "Come lavoriamo", explanation: "Racconta ingredienti e metodo solo se verificabili (fornitori, lavorazione propria).", example: "Dietro {product}: {benefit}. Vieni a vedere come lavoriamo." },
-      { type: "Problema", title: "Il problema di chi cerca", explanation: "Parti da ciò che frustra davvero: {problem}.", example: "Se {problem}, {product} è pensato per {audience}." }
+      { type: "Prenotazione facile", title: "Ridurre l'attrito", explanation: "Il dubbio tipico è 'troverò posto?': rendi evidente come prenotare.", example: "Prenota {product}: {benefit}." },
+      { type: "Origine e metodo", title: "Come lavoriamo", explanation: "Racconta ingredienti e metodo solo se verificabili (fornitori, lavorazione propria).", example: "{product}: {benefit}. Vieni a vedere come lavoriamo." },
+      { type: "Problema", title: "Il problema di chi cerca", explanation: "Parti da ciò che frustra davvero: {problem}.", example: "Se il problema è «{problem}», {product} è pensato per {audience}." }
     ],
     hooks: {
-      problem: ["{problem}? Succede a tanti di {audience}.", "Cerchi un posto dove {desire}?"],
+      problem: ["Il problema di {audience}: {problem}. Succede a tanti di {audience}.", "Cerchi un posto dove {desire}?"],
       desire: ["{audience}: il posto dove {desire}.", "Immagina di {desire} senza pensieri."],
       provocative: ["Il solito posto non ti basta più?", "Quando è stata l'ultima volta che hai {desire}?"],
       curiosity: ["Il piatto che non ti aspetti da {product}.", "Cosa si prepara oggi da {product}?"]
@@ -70,14 +70,14 @@ export const sectorPlaybooks: SectorPlaybook[] = [
     match: /estetic|parrucch|hair|salone|barber|nail|unghie|massagg|spa\b|beauty|trucco|makeup|tatuagg|centro benessere/i,
     buyerInsight: "La scelta dipende da fiducia e risultati visibili del professionista: pesano le foto reali del lavoro e la facilità di prenotare.",
     angles: [
-      { type: "Lavoro reale", title: "Il lavoro di {product}", explanation: "Mostra trattamenti eseguiti da voi, con il consenso delle persone fotografate.", example: "Guarda come lavora {product}. {benefit}." },
-      { type: "Problema", title: "Il fastidio quotidiano", explanation: "Parti dal disagio concreto: {problem}.", example: "{problem}? {product} ti accompagna: {benefit}." },
-      { type: "Esperienza", title: "Un momento per te", explanation: "Racconta l'esperienza in cabina o in salone: ambiente, tempi, accoglienza.", example: "{audience}: concediti {desire}. Prenota da {product}." },
-      { type: "Consulenza", title: "Prima si ascolta", explanation: "Offri una consulenza iniziale come primo passo a basso rischio, se la fate davvero.", example: "Prima capiamo cosa ti serve: {benefit}." },
-      { type: "Professionalità", title: "Formazione e prodotti", explanation: "Cita certificazioni e marchi solo se documentabili.", example: "Metodo e prodotti scelti da {product} per {audience}." }
+      { type: "Lavoro reale", title: "Il lavoro di {product}", explanation: "Mostra trattamenti eseguiti da voi, con il consenso delle persone fotografate.", example: "Guarda come funziona {product}. {benefit}." },
+      { type: "Problema", title: "Il fastidio quotidiano", explanation: "Parti dal disagio concreto: {problem}.", example: "Il problema di {audience}: {problem}. {product} ti accompagna: {benefit}." },
+      { type: "Esperienza", title: "Un momento per te", explanation: "Racconta l'esperienza in cabina o in salone: ambiente, tempi, accoglienza.", example: "{audience}: concediti {desire}. Prenota {product}." },
+      { type: "Consulenza", title: "Prima si ascolta", explanation: "Offri una consulenza iniziale come primo passo a basso rischio, se la fate davvero.", example: "Per {audience}: {benefit}." },
+      { type: "Professionalità", title: "Formazione e prodotti", explanation: "Cita certificazioni e marchi solo se documentabili.", example: "{product}: pensato per {audience}." }
     ],
     hooks: {
-      problem: ["{problem}? Capita più spesso di quanto pensi.", "Per {audience}: come affrontare {problem}."],
+      problem: ["Il problema di {audience}: {problem}. Capita più spesso di quanto pensi.", "Per {audience}: come affrontare {problem}."],
       desire: ["{desire}: da dove cominciare?", "{audience}, prenditi un momento per {desire}."],
       provocative: ["Stai ancora rimandando {desire}?", "Il tuo solito trattamento è davvero quello giusto per te?"],
       curiosity: ["Cosa succede in cabina da {product}?", "La prima visita da {product}, passo per passo."]
@@ -102,14 +102,14 @@ export const sectorPlaybooks: SectorPlaybook[] = [
     match: /palestr|fitness|personal trainer|allenament|crossfit|yoga|pilates|danza|sport|nuoto/i,
     buyerInsight: "Chi cerca un percorso fitness teme di non essere costante e di sentirsi fuori posto: pesano la prova gratuita (se esiste), l'accoglienza e il metodo.",
     angles: [
-      { type: "Primo passo", title: "Iniziare senza paura", explanation: "Metti al centro il primo ingresso, non il risultato finale.", example: "{audience}: la prima lezione da {product} serve a conoscerci. {benefit}." },
-      { type: "Metodo", title: "Come ci si allena qui", explanation: "Descrivi struttura delle sessioni, gruppi, seguiti da un istruttore.", example: "Con {product}: {benefit}, in gruppi seguiti." },
-      { type: "Problema", title: "Perché si abbandona", explanation: "Affronta il motivo principale: {problem}.", example: "{problem}? Il programma di {product} parte dal tuo livello." },
-      { type: "Comunità", title: "Allenarsi con altri", explanation: "Mostra l'ambiente e le persone, con il loro consenso.", example: "Entra in un gruppo di {audience}. {benefit}." },
+      { type: "Primo passo", title: "Iniziare senza paura", explanation: "Metti al centro il primo ingresso, non il risultato finale.", example: "{audience}: scopri {product}. {benefit}." },
+      { type: "Metodo", title: "Come ci si allena qui", explanation: "Descrivi struttura delle sessioni, gruppi, seguiti da un istruttore.", example: "Con {product}: {benefit}." },
+      { type: "Problema", title: "Perché si abbandona", explanation: "Affronta il motivo principale: {problem}.", example: "Il problema di {audience}: {problem}. Il programma di {product} parte dal tuo livello." },
+      { type: "Comunità", title: "Allenarsi con altri", explanation: "Mostra l'ambiente e le persone, con il loro consenso.", example: "{audience}: {product} è pensato per voi. {benefit}." },
       { type: "Obiettivo", title: "Un obiettivo realistico", explanation: "Collega al desiderio: {desire}, senza promettere cifre di peso o tempi.", example: "{desire}: costruiamo il percorso con {product}." }
     ],
     hooks: {
-      problem: ["{problem}? Non sei il solo.", "Hai già provato a iniziare e {problem}?"],
+      problem: ["Il problema di {audience}: {problem}. Non sei il solo.", "Hai già provato a iniziare e {problem}?"],
       desire: ["{audience}: inizia a {desire}.", "Come {desire} partendo dal tuo livello."],
       provocative: ["Quante volte hai detto 'da lunedì'?", "Il problema non è la voglia."],
       curiosity: ["Com'è la prima lezione da {product}?", "Una lezione da {product}, in breve."]
@@ -135,11 +135,11 @@ export const sectorPlaybooks: SectorPlaybook[] = [
     angles: [
       { type: "Immobile", title: "Un immobile, tutti i dati", explanation: "Presenta zona, metratura, piano, servizi e prezzo esatti.", example: "{product}: {benefit}. Tutti i dettagli nella scheda." },
       { type: "Venditori", title: "Valutazione trasparente", explanation: "Proponi una valutazione del proprio immobile come azione principale per i proprietari.", example: "{audience}: vuoi sapere quanto vale il tuo immobile? {benefit}." },
-      { type: "Problema", title: "Il timore di sbagliare", explanation: "Parti dal dubbio: {problem}.", example: "{problem}? Con {product} ti accompagniamo in ogni passaggio." },
+      { type: "Problema", title: "Il timore di sbagliare", explanation: "Parti dal dubbio: {problem}.", example: "Il problema di {audience}: {problem}. Con {product} ti accompagniamo in ogni passaggio." },
       { type: "Zona", title: "Il quartiere", explanation: "Racconta servizi e collegamenti reali della zona.", example: "Vivere qui: {benefit}." }
     ],
     hooks: {
-      problem: ["{problem}? Ecco da dove partire.", "Vendere o comprare: {problem}."],
+      problem: ["Il problema di {audience}: {problem}. Ecco da dove partire.", "Vendere o comprare: {problem}."],
       desire: ["{audience}: {desire} con meno incognite.", "Come {desire} senza sorprese."],
       provocative: ["Sai quanto vale davvero la tua casa?", "Quanto stai perdendo aspettando?"],
       curiosity: ["Visita virtuale dell'immobile.", "Cosa trovi in questa zona."]
@@ -164,12 +164,12 @@ export const sectorPlaybooks: SectorPlaybook[] = [
     angles: [
       { type: "Programma", title: "Cosa imparerai davvero", explanation: "Elenca moduli e output pratici (cosa saprai fare a fine corso).", example: "{product}: {benefit}. Scopri il programma modulo per modulo." },
       { type: "Docente", title: "Chi insegna", explanation: "Presenta competenze e percorso reali del docente.", example: "Con {product} impari da chi lavora in questo campo." },
-      { type: "Problema", title: "Dove ci si blocca", explanation: "Il blocco principale: {problem}.", example: "{problem}? In {product} partiamo da qui." },
-      { type: "Anteprima", title: "Prova prima di scegliere", explanation: "Offri una lezione o un estratto gratuito, se disponibile.", example: "Guarda una lezione di {product} prima di decidere." },
+      { type: "Problema", title: "Dove ci si blocca", explanation: "Il blocco principale: {problem}.", example: "Il problema di {audience}: {problem}. In {product} partiamo da qui." },
+      { type: "Anteprima", title: "Prova prima di scegliere", explanation: "Offri una lezione o un estratto gratuito, se disponibile.", example: "Guarda il programma di {product} prima di decidere." },
       { type: "Risultato", title: "Un output concreto", explanation: "Descrivi cosa produrrai (un progetto, un portfolio, una routine) senza garantire esiti professionali.", example: "{audience}: alla fine avrai {desire}." }
     ],
     hooks: {
-      problem: ["{problem}? Ecco perché succede.", "{audience}: l'errore che rallenta chi vuole {desire}."],
+      problem: ["Il problema di {audience}: {problem}. Ecco perché succede.", "{audience}: l'errore che rallenta chi vuole {desire}."],
       desire: ["Come {desire} partendo da zero.", "{desire}: il percorso passo per passo."],
       provocative: ["Hai già comprato un corso e non l'hai finito?", "Guardare altri video gratuiti non basta."],
       curiosity: ["Cosa c'è nel primo modulo di {product}.", "Una lezione da {product}, senza tagli."]
@@ -196,12 +196,12 @@ export const sectorPlaybooks: SectorPlaybook[] = [
     angles: [
       { type: "Cosa ricevi", title: "Dentro {product}", explanation: "Mostra contenuto e formato (file, accesso online, aggiornamenti) con schermate reali.", example: "{product}: {benefit}. Ecco cosa ricevi subito dopo l'acquisto." },
       { type: "Tempo risparmiato", title: "Partire da una base pronta", explanation: "Collega il beneficio al tempo che si evita di perdere, senza cifre non misurate.", example: "{audience}: invece di partire da zero, usa {product} per {desire}." },
-      { type: "Problema", title: "Il collo di bottiglia", explanation: "Il blocco di partenza: {problem}.", example: "{problem}? {product} ti dà un punto d'appoggio." },
-      { type: "Anteprima", title: "Provalo prima", explanation: "Se esiste una demo o una versione gratuita, fai partire il funnel da lì.", example: "Prova la demo di {product}." },
+      { type: "Problema", title: "Il collo di bottiglia", explanation: "Il blocco di partenza: {problem}.", example: "Il problema di {audience}: {problem}. {product} ti dà un punto d'appoggio." },
+      { type: "Anteprima", title: "Provalo prima", explanation: "Se esiste una demo o una versione gratuita, fai partire il funnel da lì.", example: "Guarda i dettagli di {product} prima di decidere." },
       { type: "Caso d'uso", title: "Un esempio svolto", explanation: "Mostra un caso completo dall'input al risultato.", example: "Dal brief al risultato con {product} in un esempio reale." }
     ],
     hooks: {
-      problem: ["{problem}? Prova a partire da una base pronta.", "{audience}: il passaggio che fa perdere più tempo."],
+      problem: ["Il problema di {audience}: {problem}. Prova a partire da una base pronta.", "{audience}: il passaggio che fa perdere più tempo."],
       desire: ["Come {desire} senza partire da zero.", "{desire} con uno strumento pensato per {audience}."],
       provocative: ["Stai ancora facendo tutto a mano?", "Quanto tempo hai già perso su questo?"],
       curiosity: ["Dentro {product}, in breve.", "Cosa ricevi acquistando {product}."]
@@ -228,11 +228,11 @@ export const sectorPlaybooks: SectorPlaybook[] = [
     angles: [
       { type: "Primo contatto", title: "Un primo passo senza impegno", explanation: "Offri una chiamata o un incontro conoscitivo solo se lo fai davvero.", example: "{audience}: parliamone. {benefit}." },
       { type: "Processo", title: "Come lavoriamo", explanation: "Descrivi 3-4 fasi del servizio, tempi indicativi veri.", example: "Con {product}: {benefit}, in fasi chiare." },
-      { type: "Problema", title: "Il rischio di non agire", explanation: "Metti in luce il problema reale: {problem}.", example: "{problem}? {product} lo affronta con un metodo." },
+      { type: "Problema", title: "Il rischio di non agire", explanation: "Metti in luce il problema reale: {problem}.", example: "Il problema di {audience}: {problem}. {product} lo affronta con un metodo." },
       { type: "Competenza", title: "Casi trattati", explanation: "Descrivi tipologie di casi gestiti, senza dati sensibili.", example: "{product} segue {audience}. {benefit}." }
     ],
     hooks: {
-      problem: ["{problem}? Ecco da dove si parte.", "{audience}: l'errore più comune."],
+      problem: ["Il problema di {audience}: {problem}. Ecco da dove si parte.", "{audience}: l'errore più comune."],
       desire: ["Come {desire} con un professionista accanto.", "{desire}: il primo passo."],
       provocative: ["Sei sicuro di non stare sbagliando?", "Cosa succede se rimandi ancora?"],
       curiosity: ["Come funziona il primo incontro con {product}.", "Cosa vediamo nella prima chiamata."]
@@ -258,12 +258,12 @@ export const sectorPlaybooks: SectorPlaybook[] = [
     angles: [
       { type: "Prodotto", title: "Il dettaglio che fa la differenza", explanation: "Zoom su materiale, finitura, misure reali.", example: "{product}: {benefit}. Guarda i dettagli." },
       { type: "Origine", title: "Come nasce", explanation: "Racconta lavorazione e materiali veri.", example: "Fatto per {audience}: {benefit}." },
-      { type: "Problema", title: "Il problema che risolve", explanation: "Collega al problema: {problem}.", example: "{problem}? {product} è nato per questo." },
+      { type: "Problema", title: "Il problema che risolve", explanation: "Collega al problema: {problem}.", example: "Il problema di {audience}: {problem}. {product} è nato per questo." },
       { type: "Condizioni", title: "Spedizione e resi chiari", explanation: "Indica tempi e politica di reso reali nell'annuncio o nella pagina.", example: "{product}: {offer}" },
       { type: "Uso", title: "Come si usa o si indossa", explanation: "Mostra il prodotto in uso reale.", example: "{audience}: {desire} con {product}." }
     ],
     hooks: {
-      problem: ["{problem}? Guarda questo.", "{audience}, non trovi {desire}?"],
+      problem: ["Il problema di {audience}: {problem}. Guarda questo.", "{audience}, non trovi {desire}?"],
       desire: ["{desire}: ecco {product}.", "Per {audience}: {benefit}."],
       provocative: ["Questo è davvero tutto quello che serve?", "Cosa ti aspetti da {product}?"],
       curiosity: ["Come nasce {product}.", "Il dettaglio di {product} che nessuno nota."]
@@ -290,11 +290,11 @@ export const sectorPlaybooks: SectorPlaybook[] = [
     angles: [
       { type: "Esperienza", title: "Cosa vivrai", explanation: "Racconta l'esperienza concreta (colazione, vista, attività).", example: "{product}: {benefit}. {desire}." },
       { type: "Posizione", title: "Dove ti trovi", explanation: "Distanze reali da luoghi noti.", example: "A {audience} che cercano {desire}: {product}." },
-      { type: "Condizioni", title: "Prenota senza ansia", explanation: "Indica cancellazione e pagamento reali.", example: "Prenota da {product}: {offer}" },
-      { type: "Problema", title: "Il dubbio del viaggiatore", explanation: "Affronta: {problem}.", example: "{problem}? Da {product} abbiamo pensato anche a questo." }
+      { type: "Condizioni", title: "Prenota senza ansia", explanation: "Indica cancellazione e pagamento reali.", example: "Prenota {product}: {offer}" },
+      { type: "Problema", title: "Il dubbio del viaggiatore", explanation: "Affronta: {problem}.", example: "Il problema di {audience}: {problem}. {product} ci ha pensato." }
     ],
     hooks: {
-      problem: ["{problem}? Ecco come lo evitiamo.", "Cerchi {desire}?"],
+      problem: ["Il problema di {audience}: {problem}. Ecco come lo evitiamo.", "Cerchi {desire}?"],
       desire: ["{desire}: ti aspettiamo da {product}.", "{audience}: ecco dove {desire}."],
       provocative: ["Stessa vacanza di sempre?", "E se questa volta cambiasse tutto?"],
       curiosity: ["Cosa si vede dalla camera.", "Una giornata da {product}."]
@@ -318,13 +318,13 @@ export const sectorPlaybooks: SectorPlaybook[] = [
     match: /officina|auto\b|automobil|gomme|pneumatic|carrozzeri|concessionar|autolavaggio|moto\b|tagliando|revisione/i,
     buyerInsight: "Chi sceglie un'officina teme prezzi poco chiari e interventi superflui: trasparenza su preventivi e tempi pesa più della pubblicità.",
     angles: [
-      { type: "Trasparenza", title: "Preventivo chiaro", explanation: "Spiega come si arriva al prezzo, prima di intervenire.", example: "{product}: {benefit}. Preventivo prima del lavoro." },
-      { type: "Problema", title: "Il fastidio concreto", explanation: "Parti dal problema: {problem}.", example: "{problem}? Portaci il veicolo." },
+      { type: "Trasparenza", title: "Preventivo chiaro", explanation: "Spiega come si arriva al prezzo, prima di intervenire.", example: "{product}: {benefit}." },
+      { type: "Problema", title: "Il fastidio concreto", explanation: "Parti dal problema: {problem}.", example: "Il problema di {audience}: {problem}. Contattaci per parlarne." },
       { type: "Tempi", title: "Quando è pronto", explanation: "Dichiara tempi realistici.", example: "{audience}: {desire} senza perdere giornate." },
-      { type: "Competenza", title: "Cosa controlliamo", explanation: "Elenca i controlli reali di un tagliando.", example: "Un controllo da {product}." }
+      { type: "Competenza", title: "Cosa controlliamo", explanation: "Elenca i controlli reali di un tagliando.", example: "{product}: {benefit}." }
     ],
     hooks: {
-      problem: ["{problem}? Controlliamolo.", "{audience}: la spia che non va ignorata."],
+      problem: ["Il problema di {audience}: {problem}. Controlliamolo.", "{audience}: la spia che non va ignorata."],
       desire: ["{desire} con un preventivo chiaro.", "{audience}: un'officina di cui fidarti."],
       provocative: ["Quanto ti hanno fatto pagare l'ultima volta?", "Sai cosa ti hanno controllato?"],
       curiosity: ["Cosa controlliamo in un tagliando.", "Dentro l'officina {product}."]
@@ -349,10 +349,10 @@ export const sectorPlaybooks: SectorPlaybook[] = [
     angles: [
       { type: "Disponibilità", title: "Verifica la data", explanation: "Il primo passo: controllare la disponibilità della data.", example: "{audience}: verifica se la tua data è libera con {product}." },
       { type: "Lavori reali", title: "Eventi che abbiamo curato", explanation: "Mostra eventi veri, con consenso.", example: "{product}: {benefit}." },
-      { type: "Problema", title: "Lo stress dell'organizzazione", explanation: "Affronta: {problem}.", example: "{problem}? {product} se ne occupa." }
+      { type: "Problema", title: "Lo stress dell'organizzazione", explanation: "Affronta: {problem}.", example: "Il problema di {audience}: {problem}. {product} se ne occupa." }
     ],
     hooks: {
-      problem: ["{problem}? Partiamo dalla data.", "{audience}: la lista delle cose da fissare."],
+      problem: ["Il problema di {audience}: {problem}. Partiamo dalla data.", "{audience}: la lista delle cose da fissare."],
       desire: ["{desire}: parlane con {product}.", "Il giorno che desideri, curato nei dettagli."],
       provocative: ["La tua data è già libera?", "Quanti fornitori stai ancora cercando?"],
       curiosity: ["Dietro le quinte di un evento.", "Un evento da {product}, in breve."]
@@ -412,14 +412,19 @@ export function detectPlaybook(input: Pick<AdsFormInput, "productType" | "produc
 }
 
 export function fill(template: Template, base: PlaybookBase) {
+  const trim = (v: string) => v.trim().replace(/[.!?;:,\s]+$/, "");
   const map: Record<string, string> = {
     product: base.productName,
     audience: base.audience,
-    problem: base.problem,
-    desire: base.desire,
-    benefit: base.benefit,
+    problem: trim(base.problem),
+    desire: trim(base.desire),
+    benefit: trim(base.benefit),
     offer: base.offer || "Scopri condizioni e dettagli nella pagina dedicata."
   };
   const text = template.replace(/\{(\w+)\}/g, (_, key: string) => map[key] ?? "");
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  // Maiuscola a inizio frase e dopo i due punti seguiti da una nuova frase; niente doppia punteggiatura.
+  return text
+    .replace(/(^|[.!?]\s+)([a-zàèéìòù])/g, (_, sep: string, ch: string) => sep + ch.toLocaleUpperCase("it-IT"))
+    .replace(/([.!?])\.+/g, "$1")
+    .replace(/\s{2,}/g, " ");
 }
